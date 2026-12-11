@@ -403,3 +403,9 @@ installed and working, independent of any specific project:
 - [ ] vim-tmux-navigator (Linux only, incl. WSL): `<C-w> h/j/k/l` crosses between
       Neovim splits and tmux panes, including from inside a `:terminal`
       buffer
+
+Neovim installs Pyright and Ruby LSP through Mason for Python and Ruby rename
+(`<leader>rn`) and available code actions (`<leader>ca`). Node.js is required
+for Pyright; Ruby and the project dependencies are required for Ruby LSP.
+GLSL, HLSL, and Unity `.shader` files use the built-in GLSL syntax as a
+highlighting baseline.

@@ -141,6 +141,22 @@ return {
       end
       return basename_matches(file_basename(line), config_basename_prefixes)
     end
+    -- Match complete directory components and common test filename conventions.
+    local function is_test_file(path)
+      local normalized = path:gsub('\\', '/'):lower()
+      for component in normalized:gmatch('([^/]+)/') do
+        if vim.tbl_contains({ 'test', 'tests', 'spec', 'specs', 'fixture', 'fixtures', '__tests__' }, component) then
+          return true
+        end
+      end
+      local original = path:match('[^/\\]+$') or path
+      local name = normalized:match('[^/]+$') or normalized
+      local stem = name:gsub('%.[^.]+$', '')
+      return stem:match('^test_') ~= nil or stem:match('_test$') ~= nil
+        or stem:match('_spec$') ~= nil or stem:match('%.test$') ~= nil
+        or stem:match('%.spec$') ~= nil or original:match('Test%.[^.]+$') ~= nil
+        or original:match('Test$') ~= nil
+    end
     local function path_display(fraction)
       return function(opts, path)
         local ok, shortened, style = pcall(function()
@@ -199,7 +215,7 @@ return {
       local opts = { file_ignore_patterns = code_ignore_patterns, hidden = true }
       local gen_entry = make_entry.gen_from_file(opts)
       opts.entry_maker = function(line)
-        if is_non_code_file(line) then
+        if is_non_code_file(line) or is_test_file(line) then
           return nil
         end
         return gen_entry(line)
@@ -222,6 +238,7 @@ return {
     end
     local find_files_docs = find_files_matching(is_doc_file)
     local find_files_config = find_files_matching(is_config_file)
+    local find_files_tests = find_files_matching(is_test_file)
     -- Under Neovim, ctrlp.vim (classic-Vim-only, see vim/plugins.vim) never
     -- loads - Telescope is the replacement. Keep the muscle-memory shortcut.
     vim.keymap.set('n', '<C-p>', find_files_code, { desc = 'Find files (code/text only, no hidden folders)' })
@@ -229,6 +246,7 @@ return {
       { desc = 'Find files (all files)' })
     vim.keymap.set('n', '<leader>fd', find_files_docs, { desc = 'Find documentation files' })
     vim.keymap.set('n', '<leader>fc', find_files_config, { desc = 'Find configuration files' })
+    vim.keymap.set('n', '<leader>ft', find_files_tests, { desc = 'Find tests and fixtures' })
     vim.keymap.set('n', '<leader>fg', builtin.live_grep, { desc = 'Live grep' })
     vim.keymap.set('n', '<leader>fb', builtin.buffers, { desc = 'Find buffers' })
     vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Help tags' })

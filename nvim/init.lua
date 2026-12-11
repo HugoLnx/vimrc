@@ -10,6 +10,14 @@ if vim.fn.filereadable(shared_vimrc) == 1 then
   vim.cmd('source ' .. vim.fn.fnameescape(shared_vimrc))
 end
 
+-- GLSL syntax provides a useful baseline for related HLSL and Unity shaders.
+vim.filetype.add({ extension = { glsl = 'glsl', glsli = 'glsl', glslv = 'glsl', glslf = 'glsl',
+  hlsl = 'glsl', hlsli = 'glsl', shader = 'glsl' } })
+local shader_ext = vim.fn.expand('%:e'):lower()
+if vim.tbl_contains({ 'glsl', 'glsli', 'glslv', 'glslf', 'hlsl', 'hlsli', 'shader' }, shader_ext) then
+  vim.bo.filetype = 'glsl'
+end
+
 require('user.options')
 require('user.tabline')
 require('user.keymaps')

@@ -93,6 +93,7 @@ Launch keys (configured in `nvim/lua/user/plugins/telescope.lua`):
 | `<leader>ff` | n | Find files (all files, incl. dotfiles; still excludes `.git/`) |
 | `<leader>fd` | n | Find documentation files only (`.md`, `.mdc`, `.txt`, `.rst`, `.adoc`, `.asciidoc`, `.org`, `README`, `CHANGELOG`, `LICENSE`, `CONTRIBUTING`, `AUTHORS`, `CONTRIBUTORS`, `MAINTAINERS`, `CODE_OF_CONDUCT`, `NOTICE`, `HISTORY`, `NEWS`, `TODO`, `.cursorrules`, `.clinerules`, `.windsurfrules`) |
 | `<leader>fc` | n | Find configuration files only (`.cfg`, `.yml`, `.yaml`, `.json`, `.jsonl`, `.targets`, `.config`, `.toml`, `.conf`, `.properties`, `.ini`, `.editorconfig`, `.gitconfig`, `.gitignore`, `.gitattributes`, `.gitmodules`, `.clang-format`, `.clang-tidy`, `.npmrc`, `.nvmrc`, `.yarnrc`, `.eslintrc`, `.prettierrc`, `.babelrc`, `.dockerignore`, `Dockerfile`, `Procfile`, `Vagrantfile`; basenames also match with a suffix, e.g. `Dockerfile.dev`, `.eslintrc.js`) |
+| `<leader>ft` | n | Find files in test/tests, spec/specs, fixture/fixtures, or __tests__ directories, plus `test_*`, `*_test`, `*_spec`, `*.test`, `*.spec`, and `*Test` filenames; excluded from `<C-p>` |
 | `<leader>fg` | n | Live grep |
 | `<leader>fb` | n | List open buffers |
 | `<leader>fh` | n | Search help tags |
@@ -114,7 +115,7 @@ Inside an open Telescope picker **(plugin default unless noted)**:
 ### LSP
 
 Buffer-local, set on attach (`nvim/lua/user/plugins/lsp.lua`), applies to
-any attached server (lua_ls, gopls, csharp_ls/roslyn, etc.):
+any attached server (lua_ls, gopls, pyright, ruby_lsp, csharp_ls/roslyn, etc.):
 
 | Key | Mode | Action |
 |---|---|---|

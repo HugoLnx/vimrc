@@ -47,7 +47,7 @@ return {
       local csharp_lsp_enabled = not (ok and local_config.csharp_lsp == false)
         and vim.fn.executable('dotnet') == 1
 
-      local ensure_installed = { 'lua_ls', 'gopls' }
+      local ensure_installed = { 'lua_ls', 'gopls', 'pyright', 'ruby_lsp' }
       if csharp_lsp_enabled and not is_windows then
         table.insert(ensure_installed, 'csharp_ls')
       end
