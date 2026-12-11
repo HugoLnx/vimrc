@@ -115,7 +115,7 @@ Inside an open Telescope picker **(plugin default unless noted)**:
 ### LSP
 
 Buffer-local, set on attach (`nvim/lua/user/plugins/lsp.lua`), applies to
-any attached server (lua_ls, gopls, pyright, ruby_lsp, csharp_ls/roslyn, etc.):
+any attached server (lua_ls, gopls, pyright, ruby_lsp on Linux, csharp_ls/roslyn, etc.):
 
 | Key | Mode | Action |
 |---|---|---|

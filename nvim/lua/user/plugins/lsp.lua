@@ -43,11 +43,18 @@ return {
       -- machines that don't have that (e.g. a WSL Linux side used only for
       -- non-Unity work), even if the option itself is left enabled.
       local is_windows = vim.fn.has('win32') == 1
+      local is_linux = vim.uv.os_uname().sysname == 'Linux'
       local ok, local_config = pcall(require, 'user.local')
       local csharp_lsp_enabled = not (ok and local_config.csharp_lsp == false)
         and vim.fn.executable('dotnet') == 1
 
-      local ensure_installed = { 'lua_ls', 'gopls', 'pyright', 'ruby_lsp' }
+      local ensure_installed = { 'lua_ls', 'gopls', 'pyright' }
+      local excluded_servers = { 'csharp_ls', 'roslyn' }
+      if is_linux then
+        table.insert(ensure_installed, 'ruby_lsp')
+      else
+        table.insert(excluded_servers, 'ruby_lsp')
+      end
       if csharp_lsp_enabled and not is_windows then
         table.insert(ensure_installed, 'csharp_ls')
       end
@@ -57,7 +64,7 @@ return {
         -- csharp_ls (non-Windows) is configured separately in user.unity
         -- (Unity/.sln aware); roslyn (Windows) manages its own attachment
         -- via the roslyn.nvim plugin spec below.
-        automatic_enable = { exclude = { 'csharp_ls', 'roslyn' } },
+        automatic_enable = { exclude = excluded_servers },
       })
 
       if csharp_lsp_enabled and is_windows then
