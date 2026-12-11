@@ -1,6 +1,7 @@
 local is_linux = vim.fn.has('linux') == 1
 
 return {
+  { 'kalvinpearce/ShaderHighlight', lazy = true },
   {
     'mg979/vim-visual-multi',
     init = function()

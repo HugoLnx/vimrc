@@ -408,5 +408,7 @@ Neovim installs Pyright for Python and, on Linux (including WSL), Ruby LSP
 through Mason for Python and Ruby rename
 (`<leader>rn`) and available code actions (`<leader>ca`). Node.js is required
 for Pyright; Ruby and the project dependencies are required for Ruby LSP.
-GLSL, HLSL, and Unity `.shader` files use the built-in GLSL syntax as a
-highlighting baseline.
+Tree-sitter highlights Python, GLSL and HLSL on all platforms, and Ruby on
+Linux (including WSL). ShaderHighlight supplies Unity ShaderLab highlighting
+and a shader fallback when a Tree-sitter parser is unavailable. Parser builds
+require the C compiler and tree-sitter CLI listed above.

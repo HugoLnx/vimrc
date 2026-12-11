@@ -1,8 +1,12 @@
 local parsers = {
   'c', 'cpp', 'c_sharp', 'html', 'css', 'javascript', 'typescript',
-  'lua', 'vim', 'vimdoc', 'go', 'ruby', 'elixir', 'yaml', 'json',
+  'lua', 'vim', 'vimdoc', 'go', 'python', 'hlsl', 'glsl', 'elixir', 'yaml', 'json',
   'markdown', 'dockerfile',
 }
+
+if vim.uv.os_uname().sysname == 'Linux' then
+  table.insert(parsers, 'ruby')
+end
 
 -- vimdoc is the parser name for help files; the autocmd below needs the
 -- actual filetype instead.
@@ -22,8 +26,14 @@ return {
     require('nvim-treesitter').install(parsers)
 
     local function attach(buf)
-      vim.treesitter.start(buf)
-      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      -- Parser installation is asynchronous; keep ordinary syntax available
+      -- until the parser can be loaded, and retry on the next FileType event.
+      local ok = pcall(vim.treesitter.start, buf)
+      if not ok then return end
+      local query_ok, query = pcall(vim.treesitter.query.get, vim.treesitter.language.get_lang(vim.bo[buf].filetype), 'indents')
+      if query_ok and query then
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end
     end
 
     vim.api.nvim_create_autocmd('FileType', {
