@@ -8,10 +8,11 @@ if vim.uv.os_uname().sysname == 'Linux' then
   table.insert(parsers, 'ruby')
 end
 
--- vimdoc is the parser name for help files; the autocmd below needs the
--- actual filetype instead.
+-- Some parser names differ from the filetype they handle; the autocmd below
+-- needs the actual filetype instead.
+local parser_filetypes = { vimdoc = 'help', c_sharp = 'cs' }
 local filetypes = vim.tbl_map(function(parser)
-  return parser == 'vimdoc' and 'help' or parser
+  return parser_filetypes[parser] or parser
 end, parsers)
 
 return {
