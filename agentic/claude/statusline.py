@@ -243,8 +243,9 @@ def codex_live_query():
     binary = shutil.which("codex")
     if not binary:
         return None
+    flags = {"creationflags": 0x08000000} if os.name == "nt" else {}  # NO_WINDOW
     proc = subprocess.Popen([binary, "app-server"], stdin=subprocess.PIPE,
-                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, **flags)
     timer = threading.Timer(15, proc.kill)
     timer.start()
     try:
@@ -311,7 +312,9 @@ def spawn_codex_refresh():
             pass
         flags = {}
         if os.name == "nt":
-            flags["creationflags"] = 0x00000008 | 0x00000200 | 0x08000000  # DETACHED, NEW_GROUP, NO_WINDOW
+            # NEW_GROUP, NO_WINDOW. Do not add DETACHED_PROCESS: Windows then ignores
+            # NO_WINDOW, and console children each open a visible window.
+            flags["creationflags"] = 0x00000200 | 0x08000000
         else:
             flags["start_new_session"] = True
         subprocess.Popen([sys.executable, os.path.abspath(__file__), "--refresh-codex"],

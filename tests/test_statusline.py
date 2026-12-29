@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -122,6 +123,24 @@ class StatuslineTests(unittest.TestCase):
                                  "secondary": {"usedPercent": 17, "windowDurationMins": 10080, "resetsAt": 1796143300}}}
         self.assertEqual(module.parse_codex_rate_limits(result), {"used": 17.0, "resets_at": 1796143300})
         self.assertIsNone(module.parse_codex_rate_limits({"rateLimits": {}}))
+
+    @unittest.skipUnless(os.name == "nt", "Windows process flags")
+    def test_codex_processes_get_no_window(self):
+        spec = importlib.util.spec_from_file_location("statusline", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as cache, \
+                mock.patch.dict(os.environ, {"STATUSLINE_CACHE_DIR": cache}), \
+                mock.patch("shutil.which", return_value="codex"), \
+                mock.patch.object(module.subprocess, "Popen") as popen:
+            popen.return_value.stdout.readline.return_value = b""
+            module.spawn_codex_refresh()
+            module.codex_live_query()
+        self.assertEqual(popen.call_count, 2)
+        for call in popen.call_args_list:
+            flags = call.kwargs["creationflags"]
+            self.assertTrue(flags & subprocess.CREATE_NO_WINDOW)
+            self.assertFalse(flags & subprocess.DETACHED_PROCESS)
 
     def test_codex_week(self):
         claude = {"rate_limits": {"seven_day": {"used_percentage": 60, "resets_at": 1794657600}}}
